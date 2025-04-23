@@ -67,7 +67,7 @@ GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T10:00:00
 | `/rooms/:id/availability`  | PUT    | `admin`, `lecture`                | Update room booking with validation          |
 | `/rooms/available`         | GET    | All authenticated users           | Get available (not booked) rooms             |
 | `/rooms/booked`            | GET    | All authenticated users           | Get currently/future booked rooms            |
-| `/rooms/soon-available`    | GET    | All authenticated users           | Get rooms becoming available in < 1 hour     |
+| `/rooms/soon-available`    | GET    | All authenticated users           | Get rooms becoming available in <15 min     |
 | `/rooms/my-bookings`       | GET    | `student`, `lecture`              | Get current user's bookings                  |
 
 
@@ -108,7 +108,7 @@ Success Response (201):
   "date": "2024-05-20",
   "startTime": "09:00",
   "endTime": "00:00",
-  "userId": "6808f8328638e4c8aa9f863a"
+  
 }
 ```
 
