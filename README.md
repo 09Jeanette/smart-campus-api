@@ -64,7 +64,7 @@ GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T10:00:00
 |----------------------------|--------|-----------------------------------|----------------------------------------------|
 | `/rooms`                   | POST   | `admin`                           | Create a new room                            |
 | `/rooms`                   | GET    | All authenticated users           | Get all rooms                                |
-| `/rooms/:id/availability`  | PUT    | `admin`, `lecture`                | Update room booking with validation          |
+| `/rooms/:id/availability`  | PUT    | `student`, `lecture`                | Update room booking with validation          |
 | `/rooms/available`         | GET    | All authenticated users           | Get available (not booked) rooms             |
 | `/rooms/booked`            | GET    | All authenticated users           | Get currently/future booked rooms            |
 | `/rooms/soon-available`    | GET    | All authenticated users           | Get rooms becoming available in <15 min     |
