@@ -83,9 +83,9 @@ Success Response (201):
 
 ```bash
 {
-  "startTime": "2024-05-20T09:00:00Z",
-  "endTime": "2024-05-20T11:00:00Z",
-  "userId": "65a1b2c3d4e5f67890123459"
+  "date": "2024-05-20",
+  "startTime": "09:00",
+  "endTime": "00:00"
 }
 ```
 
