@@ -10,6 +10,7 @@ In the root directory of the project, create a `.env` file and add the following
 ```bash
 PORT=8000  # Replace with your preferred port
 MONGO_URI=mongodb+srv://smart-campus:OMf8iQZhWK4rzNex@cluster0.ihmuvgc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+JWT_SECRET=your_jwt_secret
 ```
 
 # API Setup and Testing Guide
@@ -117,3 +118,76 @@ Success Response (200):
 | POST duplicate room name      | 400 Conflict                  |
 | GET with existing rooms       | 200 with rooms data           |
 | PUT with valid availability   | 200 with updated availability |
+
+
+# 🎓 Role-Based Authentication API (Student, Lecturer, Admin)
+
+## 🚀 Features
+
+- Register/login with **email & password**
+- JWT-based authentication
+- Role-based access control
+- Protected routes for:
+  - Student only
+  - Lecturer only
+  - Admin only
+  - Any authenticated user
+- Passwords hashed with bcrypt
+- Email format validation
+
+
+###  API Endpoints
+
+POST /api/auth/register
+
+- Register a new user
+
+```bash
+{
+  "username": "user@example.com",
+  "password": "yourpassword",
+  "role": "student" # role can either be student , lecture or admin
+}
+```
+
+POST /api/auth/login
+
+- Login user
+
+```bash
+{
+  "username": "user@example.com",
+  "password": "Yourpassword#1"
+}
+```
+
+- expected response
+
+```bash
+{
+    "_id": "6808f8ad8638e4c8aa9f863d",
+    "username": "user@example.com",
+    "role": "student",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MDhmOGFkODYzOGU0YzhhYTlmODYzZCIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzQ1NDE5MjU3LCJleHAiOjE3NDU1MDU2NTd9.gqUlf7PbuCWXJdzZNdmAOEMOUP58_Li-DiJG4GL9xAI"
+}
+```
+
+## How to Use the JWT Token
+
+1. Use the Token in Protected Routes
+
+- To access any protected endpoint, copy the token from the response and include it in the Authorization header of your next request.
+
+-  Example with Postman
+
+* Go to Headers
+
+* Add:
+
+* Key: Authorization
+
+* Value: Bearer Token 
+
+* paste the token on text field with a placeholder "Token"
+
+The token expires after 1hour.
