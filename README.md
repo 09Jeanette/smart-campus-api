@@ -45,11 +45,32 @@ Port can be customized in .env file
 
 ## API Endpoints
 
-| Endpoint | Method | Description | Auth Required |
-|----------|--------|-------------|---------------|
-| `/api/rooms` | POST | Create new room | ❌ |
-| `/api/rooms` | GET | List all rooms | ❌ |
-| `/api/rooms/:id/availability` | PUT | Update availability | ❌ |
+## Room Management API Endpoints
+
+| Route                      | Method | Description                                  |
+|----------------------------|--------|----------------------------------------------|
+| `/rooms`                   | POST   | Create a new room                            |
+| `/rooms`                   | GET    | Get all rooms                                |
+| `/rooms/:id/availability`  | PUT    | Update room booking with validation          |
+| `/rooms/available`         | GET    | Get all available rooms  specify date and time |
+| `/rooms/booked`            | GET    | Get all currently/future booked rooms        |
+| `/rooms/soon-available`    | GET    | Get rooms becoming available in < 15 min     |
+
+GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T10:00:00
+
+## Summary of Authorization
+
+| Route                      | Method | Roles Allowed                     | Description                                  |
+|----------------------------|--------|-----------------------------------|----------------------------------------------|
+| `/rooms`                   | POST   | `admin`                           | Create a new room                            |
+| `/rooms`                   | GET    | All authenticated users           | Get all rooms                                |
+| `/rooms/:id/availability`  | PUT    | `admin`, `lecture`                | Update room booking with validation          |
+| `/rooms/available`         | GET    | All authenticated users           | Get available (not booked) rooms             |
+| `/rooms/booked`            | GET    | All authenticated users           | Get currently/future booked rooms            |
+| `/rooms/soon-available`    | GET    | All authenticated users           | Get rooms becoming available in < 1 hour     |
+| `/rooms/my-bookings`       | GET    | `student`, `lecture`              | Get current user's bookings                  |
+
+
 
 Testing Data
 
@@ -78,15 +99,16 @@ Success Response (201):
 }
 ```
 
-2. List All Rooms (GET /api/rooms)
 
-3. Book a Room (PUT /api/rooms/:id/availability)
+
+2. Book a Room (PUT /api/rooms/:id/availability)
 
 ```bash
 {
   "date": "2024-05-20",
   "startTime": "09:00",
-  "endTime": "00:00"
+  "endTime": "00:00",
+  "userId": "6808f8328638e4c8aa9f863a"
 }
 ```
 
