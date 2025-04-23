@@ -10,6 +10,7 @@ In the root directory of the project, create a `.env` file and add the following
 ```bash
 PORT=8000  # Replace with your preferred port
 MONGO_URI=mongodb+srv://jeanettekgabe:iUMN1P9YwBHzRDCE@cluster0.sstzuq0.mongodb.net/smartCampus
+```
 
 # API Setup and Testing Guide
 
@@ -18,10 +19,12 @@ MONGO_URI=mongodb+srv://jeanettekgabe:iUMN1P9YwBHzRDCE@cluster0.sstzuq0.mongodb.
 ### Step 1: Install Dependencies
 ```bash
 npm install
+```
 
 ### Step 2: Start the Server
 ```bash
 npx nodemon server.js
+```
 
 ### Step 3: Verify Server Status
 
