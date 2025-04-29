@@ -6,20 +6,13 @@
 
 The Smart Campus Portal API is a backend service for managing various aspects of a campus portal. This API supports functionalities such as user authentication, room bookings, timetable management, maintenance reporting, and more.
 
-## Table of Contents
-1. Running the Application
-2. API Setup and Testing Guide
-3. Room Management API
-4. Role-Based Authentication API
-5. Testing Scenarios
-
 ## Running the Application
-
+**Clone The Application**
 ### Step 1: Create a .env File
 In the root directory of the project, create a `.env` file and add the following variables:
 
 ```bash
-PORT=8000  # Replace with your preferred port
+PORT=8000  
 MONGO_URI=mongodb+srv://smart-campus:OMf8iQZhWK4rzNex@cluster0.ihmuvgc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
 JWT_SECRET=your_jwt_secret
 ```
@@ -45,72 +38,6 @@ When running successfully, you'll see:
 ### API Testing with Postman
 Use Postman to test the API endpoints. Ensure you include the JWT token in the Authorization header for protected routes.
 
-## Room Management API
-
-
-### Summary of Authorization and API Endpoints
-
-| Route                      | Method | Roles Allowed                     | Description                                  |
-|----------------------------|--------|-----------------------------------|----------------------------------------------|
-| `/rooms`                   | POST   | `admin`                           | Create a new room                            |
-| `/rooms`                   | GET    | All authenticated users           | Get all rooms                                |
-| `/rooms/:id/availability`  | PUT    | `student`, `lecture`              | Update room booking with validation          |
-| `/rooms/available`         | GET    | All authenticated users           | Get available (not booked) rooms             |
-| `/rooms/booked`            | GET    | All authenticated users           | Get currently/future booked rooms            |
-| `/rooms/soon-available`    | GET    | All authenticated users           | Get rooms becoming available in <15 min      |
-| `/rooms/my-bookings`       | GET    | `student`, `lecture`              | Get current user's bookings                  |
-
-Example: `GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T10:00:00`
-
-### Example Requests
-
-1. **Create a Room (POST /api/rooms)**
-    ```json
-    {
-      "name": "LT-101",
-      "capacity": 50,
-      "type": "lecture-hall",
-      "building": "Main Campus"
-    }
-    ```
-    Success Response (201):
-    ```json
-    {
-      "success": true,
-      "data": {
-        "_id": "65a1b2c3d4e5f67890123456",
-        "name": "LT-101",
-        "capacity": 50,
-        "type": "lecture-hall",  // type can be ['lecture-hall', 'lab', 'meeting-room']
-        "building": "Main Campus"
-      }
-    }
-    ```
-
-2. **Book a Room (PUT /api/rooms/:id/availability)**
-    ```json
-    {
-      "date": "2024-05-20",
-      "startTime": "09:00",
-      "endTime": "11:00"
-    }
-    ```
-    Success Response (200):
-    ```json
-    {
-      "success": true,
-      "data": {
-        "availability": [
-          {
-            "startTime": "2024-05-20T09:00:00.000Z",
-            "endTime": "2024-05-20T11:00:00.000Z",
-            "isBooked": true
-          }
-        ]
-      }
-    }
-    ```
-
 ## Role-Based Authentication API (Student, Lecturer, Admin)
 
 ### Features
@@ -130,17 +57,32 @@ Example: `GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T
 1. **Register a new user (POST /api/auth/register)**
     ```json
     {
-      "username": "user@example.com",
-      "password": "yourpassword",
-      "role": "student"  // role can be 'student', 'lecture', or 'admin'
+  "name": "John",
+  "surname": "Doe",
+  "role": "student",
+  "studentNumber": "219123456",
+  "password": "StrongP@ssword1"
     }
     ```
+
+    ```json
+  {
+  "name": "Admin",
+  "surname": "User",
+  "password": "Admin@123",
+  "role": "admin",
+  "staffNumber": "A001" // Optional for admin
+  }
+  ```
+     ✅ Student email auto-generated as: 219123456@tut4life.ac.za
+     ✅ Lecturer email auto-generated as: j.doe@tut.ac.za
+     ✅ Admin email auto-generated as: a.user@admin.tut.ac.z
 
 2. **Login user (POST /api/auth/login)**
     ```json
     {
-      "username": "user@example.com",
-      "password": "Yourpassword#1"  //  'Password must be at least 8 characters long and include one uppercase letter, one lowercase letter, one number, and one special character.',
+  "username": "219123456", // can also use staffNumber or generated email
+  "password": "StrongP@ssword1"
     }
     ```
     Expected Response:
@@ -164,17 +106,105 @@ Example: `GET /rooms/available?startDate=2025-04-25T08:00:00&endDate=2025-04-25T
 
 The token expires after 1 hour.
 
-## Testing Scenarios
-
-| Test Case                     | Expected Result               |
-|-------------------------------|-------------------------------|
-| POST missing required field   | 400 Bad Request               |
-| GET with no rooms             | 200, empty array              |
-| PUT with invalid room ID      | 404 Not Found                 |
-| PUT with overlapping booking  | 409 Conflict                  |
-| POST duplicate room name      | 400 Conflict                  |
-| GET with existing rooms       | 200 with rooms data           |
-| PUT with valid availability   | 200 with updated availability |
 
 ---
 
+
+# Room Booking System API
+## Table of Contents
+### API Endpoints
+
+1. Rooms
+
+2. Bookings
+
+3. Testing Data
+
+### Room Examples
+
+1. Booking Examples
+
+2. Setup Instructions
+
+
+#### API Endpoints
+- Rooms
+* Create a Room (Admin only)
+**POST /api/rooms**
+Request Body:
+```json
+{
+  "name": "LH-101",
+  "capacity": 80,
+  "type": "lecture-hall",
+  "building": "Science Block",
+  "equipment": ["projector", "whiteboard"],
+  "description": "Main lecture hall"
+}
+```
+
+* Get All Rooms
+**GET /api/rooms**
+
+* Get All Available Rooms
+**GET /api/rooms/available**
+
+* Get Available Rooms by Type
+**GET /api/rooms/available?type=lecture-hall**
+
+* Update Room Details (Admin only)
+**PUT /api/rooms/:room_id**
+Request Body:
+```json
+{
+  "capacity": 100,
+  "equipment": ["projector", "whiteboard", "sound-system"]
+}
+```
+
+* Delete Room (Admin only)
+**DELETE /api/rooms/:id**
+
+#### Rooms API Endpoints Summary
+
+| Method | Endpoint                    | Description                        | Access        |
+|--------|-----------------------------|------------------------------------|---------------|
+| POST   | `/api/rooms`                | Create a new room                  | Admin only    |
+| GET    | `/api/rooms`                | Get all rooms                      | Authenticated |
+| GET    | `/api/rooms/available`   or `/api/rooms/available?type=lecture-hall`   | Get all available rooms/ by type        | Authenticated |
+| PUT    | `/api/rooms/:id/availability` | Set room availability              | Admin only    |
+
+- Bookings
+
+* Create Booking
+**POST /api/bookings/room/:roomId**
+
+Request Body:
+
+```json
+{
+  "startTime": "2023-11-15T09:00:00Z",
+  "endTime": "2023-11-15T11:00:00Z",
+  "purpose": "CS101 Lecture",
+  "description": "Introduction to Programming"
+}
+```
+
+* Get User Bookings
+**GET /api/bookings/my-bookings**
+
+* Get Booking Details
+**GET /api/bookings/:bookingId**
+
+* Cancel Booking
+**PUT /api/bookings/:bookingId/cancel**
+
+
+#### Bookings API Endpoints summary
+
+| Method | Endpoint                            | Description           | Access        |
+|--------|-------------------------------------|-----------------------|---------------|
+| POST   | `/api/bookings/room/:roomId`        | Create a booking      | Authenticated |
+| GET    | `/api/bookings/my-bookings`         | Get user bookings     | Authenticated |
+| GET    | `/api/bookings/:bookingId`          | Get booking details   | Authenticated |
+| PUT    | `/api/bookings/:bookingId/cancel`   | Cancel a booking      | Authenticated |

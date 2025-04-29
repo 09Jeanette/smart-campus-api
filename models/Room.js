@@ -21,24 +21,18 @@ const RoomSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  availability: [{
-    startTime: {
-      type: Date,
-      required: true
-    },
-    endTime: {
-      type: Date,
-      required: true
-    },
-    isBooked: {
-      type: Boolean,
-      default: false
-    },
-    bookedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    }
-  }],
+  isAvailable: {
+    type: Boolean,
+    default: true
+  },
+  availableFrom: {
+    type: Date,
+    default: null
+  },
+  availableUntil: {
+    type: Date,
+    default: null
+  },
   imageUrl: {
     type: String,
     default: ''
@@ -48,8 +42,5 @@ const RoomSchema = new mongoose.Schema({
     default: []
   }
 }, { timestamps: true });
-
-// Index for faster availability queries
-RoomSchema.index({ 'availability.startTime': 1, 'availability.endTime': 1 });
 
 module.exports = mongoose.model('Room', RoomSchema);

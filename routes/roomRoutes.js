@@ -1,27 +1,41 @@
 const express = require('express');
 const router = express.Router();
 const roomController = require('../controllers/roomController');
-const roomMiddleware = require('../middleware/roomMiddleware');
 const { protect, authorize } = require('../middleware/auth');
 
 // Create a new room (Admin only)
-router.post('/', protect, authorize('admin'), roomMiddleware.validateRoomInput, roomController.createRoom);
+router.post('/',
+  protect,
+  authorize('admin'),
+  roomController.createRoom
+);
 
-// Get all rooms (for all users)
-router.get('/', protect, roomController.getRooms);
+// Get all rooms
+router.get('/',
+  protect,
+  roomController.getRooms
+);
 
-// Get available rooms (for all users)
-router.get('/available', protect, roomController.getAvailableRooms);
+// Get available rooms by type
+router.get('/available',
+  protect,
+  roomController.getAvailableRoomsByType
+);
 
-// Get booked rooms (for all users)
-router.get('/booked', protect, roomController.getBookedRooms);
+// Update room details (Admin only)
+router.put('/:id',
+  protect,
+  authorize('admin'),
+  roomController.updateRoom
+);
 
-// Get rooms that will soon be available (for all users)
-router.get('/soon-available', protect, roomController.getSoonAvailableRooms);
 
-// book a room (student, Lecturer only)
-router.put('/:id/availability', protect, authorize('lecture', 'student'), roomMiddleware.checkRoomConflict, roomController.updateAvailability);
 
-router.get('/my-bookings', protect, roomController.getBookings);
+// Delete room (Admin only)
+router.delete('/:id',
+  protect,
+  authorize('admin'),
+  roomController.deleteRoom
+);
 
 module.exports = router;
