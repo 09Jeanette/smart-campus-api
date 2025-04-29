@@ -55,45 +55,37 @@ Use Postman to test the API endpoints. Ensure you include the JWT token in the A
 ### API Endpoints
 
 1. **Register a new user (POST /api/auth/register)**
-    ```json
+ ```json
     {
-  "name": "John",
-  "surname": "Doe",
-  "role": "student",
-  "studentNumber": "219123456",
-  "password": "StrongP@ssword1"
+     "name": "John",
+    "surname": "Doe",
+    "role": "student",
+    "studentNumber": "219123456",
+    "password": "StrongP@ssword1"
     }
-    ```
-
-    ```json
-  {
-  "name": "Admin",
-  "surname": "User",
-  "password": "Admin@123",
-  "role": "admin",
-  "staffNumber": "A001" // Optional for admin
-  }
   ```
-     ✅ Student email auto-generated as: 219123456@tut4life.ac.za
-     ✅ Lecturer email auto-generated as: j.doe@tut.ac.za
-     ✅ Admin email auto-generated as: a.user@admin.tut.ac.z
+
+  ```json
+  {
+   "name": "Admin",
+   "surname": "User",
+   "password": "Admin@123",
+   "role": "admin",
+   "staffNumber": "A001" // Optional for admin
+  }
+```
+- ✅ Student email auto-generated as: 219123456@tut4life.ac.za
+- ✅ Lecturer email auto-generated as: j.doe@tut.ac.za
+- ✅ Admin email auto-generated as: a.user@admin.tut.ac.z
 
 2. **Login user (POST /api/auth/login)**
-    ```json
+```json
     {
-  "username": "219123456", // can also use staffNumber or generated email
-  "password": "StrongP@ssword1"
+     "username": "219123456", // can also use staffNumber or generated email
+     "password": "StrongP@ssword1"
     }
-    ```
-    Expected Response:
-    ```json
-    {
-      "_id": "6808f8ad8638e4c8aa9f863d",
-      "username": "user@example.com",
-      "role": "student",
-      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MDhmOGFkODYzOGU0YzhhYTlmODYzZCIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzQ1NDE5MjU3LCJleHAiOjE3NDU1MDU2NTd9.gqUlf7PbuCWXJdzZNdmAOEMOUP58_Li-DiJG4GL9xAI"
-    }
-    ```
+```
+  
 
 ### How to Use the JWT Token
 1. Use the Token in Protected Routes
@@ -172,7 +164,8 @@ Request Body:
 | POST   | `/api/rooms`                | Create a new room                  | Admin only    |
 | GET    | `/api/rooms`                | Get all rooms                      | Authenticated |
 | GET    | `/api/rooms/available`   or `/api/rooms/available?type=lecture-hall`   | Get all available rooms/ by type        | Authenticated |
-| PUT    | `/api/rooms/:id/availability` | Set room availability              | Admin only    |
+| PUT    | `/api/rooms/:room_id*` | Update the room info           | Admin only    |
+| DELETE    | `/api/rooms/:id` |Delete a room              | Admin only    |
 
 - Bookings
 
