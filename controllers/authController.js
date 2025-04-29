@@ -97,3 +97,68 @@ exports.login = async (req, res) => {
     token: generateToken(user),
   });
 };
+
+
+exports.getUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({ status: "failed", message: "User not found" });
+    }
+
+    res.json({ status: "succeeded", user });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+
+exports.updateUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ status: "failed", message: "User not found" });
+    }
+
+    const { name, surname, password } = req.body;
+
+    if (name) user.name = name;
+    if (surname) user.surname = surname;
+    if (password) user.password = password; // Will be hashed by pre-save middleware
+
+    await user.save();
+
+    res.json({
+      status: "succeeded",
+      message: "Profile updated successfully",
+      user: {
+        _id: user._id,
+        name: user.name,
+        surname: user.surname,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+exports.deleteUserProfile = async (req, res) => {
+  try {
+    const deletedUser = await User.findByIdAndDelete(req.user._id);
+
+    if (!deletedUser) {
+      return res.status(404).json({ status: "failed", message: "User not found" });
+    }
+
+    res.json({ status: "succeeded", message: "User deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};

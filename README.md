@@ -267,3 +267,28 @@ Request Body:
 | GET    | `/api/bookings/my-bookings`         | Get user bookings     | Authenticated |
 | GET    | `/api/bookings/:bookingId`          | Get booking details   | Authenticated |
 | PUT    | `/api/bookings/:bookingId/cancel`   | Cancel a booking      | Authenticated |
+
+
+# 👤 Get User Profile
+
+- GET /api/users/profile
+
+- Returns the currently logged-in user's profile.
+
+- ✏️ Update User Profile
+- PUT /api/users/profile
+
+
+- Body (optional fields):
+
+```json
+
+{
+  "name": "NewName",
+  "surname": "NewSurname",
+  "password": "newpassword"
+}
+```
+
+- ❌ Delete User Profile
+- DELETE /api/users/profile
