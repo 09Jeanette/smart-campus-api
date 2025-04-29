@@ -238,6 +238,16 @@ Request Body:
   "description": "Introduction to Programming"
 }
 ```
+### Frontend Validation:
+- On the frontend, the following validation checks are performed before a booking can be created:
+
+- Check if the start time and end time are valid future dates.
+
+- Ensure that the start time is not in the past.
+
+- Ensure that the end time is not before the start time.
+
+- Ensure that the end time is not in the past.
 
 * Get User Bookings
 **GET /api/bookings/my-bookings**
