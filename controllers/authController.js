@@ -25,16 +25,16 @@ exports.register = async (req, res) => {
     
 
     // Check if a user with the same identifier already exists
-    const existing = await User.findOne({
-      $or: [
-        { studentNumber },
-        { staffNumber },
-        { email },
-      ],
-    });
+    const queryConditions = [];
+
+    if (studentNumber) queryConditions.push({ studentNumber });
+    if (staffNumber) queryConditions.push({ staffNumber });
+    if (email) queryConditions.push({ email });
+    
+    const existing = await User.findOne({ $or: queryConditions });
 
     if (existing) {
-      return res.status(400).json({ message: "User already exists" });
+      return res.status(400).json({ status:"failed",message: "User already exists" });
     }
 
     const user = new User({

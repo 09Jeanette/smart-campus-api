@@ -40,6 +40,27 @@ Use Postman to test the API endpoints. Ensure you include the JWT token in the A
 
 ## Role-Based Authentication API (Student, Lecturer, Admin)
 
+# 📘 User Model - Backend (Mongoose Schema)
+
+This `User` model defines how user data is stored and validated in MongoDB using Mongoose. It includes logic for secure password handling, role-based email generation, and input validation.
+
+---
+
+## 📦 Fields Defined in the Schema
+
+| Field           | Type    | Required | Unique | Description                                                                 |
+|----------------|---------|----------|--------|-----------------------------------------------------------------------------|
+| `name`         | String  | ✅       | ❌     | User’s first name. Trimmed to remove extra spaces.                         |
+| `surname`      | String  | ✅       | ❌     | User’s last name. Also trimmed.                                            |
+| `studentNumber`| String  | ❌       | ✅     | Used by students. Optional, but must be unique if provided.                |
+| `staffNumber`  | String  | ❌       | ✅     | Used by lecturers. Optional, but must be unique if provided.               |
+| `email`        | String  | ⚠️ (Auto) | ✅     | Validated for format. Auto-generated if not manually set.                  |
+| `password`     | String  | ✅       | ❌     | Must be strong. Will be hashed before saving.                              |
+| `role`         | String  | ❌       | ❌     | Defaults to `'student'`. Options: `'student'`, `'lecturer'`, `'admin'`.   |
+
+---
+
+
 ### Features
 - Register/login with **email & password**
 - JWT-based authentication
@@ -103,20 +124,30 @@ The token expires after 1 hour.
 
 
 # Room Booking System API
-## Table of Contents
-### API Endpoints
 
-1. Rooms
+# 🏫 Room Model - Backend (Mongoose Schema)
 
-2. Bookings
+This schema defines how room data is stored in MongoDB. Each room has attributes such as name, capacity, type, building, and availability. It also allows storing images (optionally in base64) and associated equipment.
 
-3. Testing Data
+---
 
-### Room Examples
+## 🧩 Fields Defined in the Schema
 
-1. Booking Examples
+| Field           | Type        | Required | Unique | Description                                                                 |
+|----------------|-------------|----------|--------|-----------------------------------------------------------------------------|
+| `name`         | String      | ✅       | ✅     | The room's name (e.g., "Lab A1"). Must be unique.                          |
+| `capacity`     | Number      | ✅       | ❌     | Minimum of 1. Number of people the room can hold.                          |
+| `type`         | String      | ❌       | ❌     | Room type. One of: `'lecture-hall'`, `'lab'`, `'meeting-room'`. Default: `'lecture-hall'`. |
+| `building`     | String      | ✅       | ❌     | Name or code of the building the room is in.                               |
+| `isAvailable`  | Boolean     | ❌       | ❌     | Whether the room is currently available. Default: `true`.                 |
+| `availableFrom`| Date        | ❌       | ❌     | Optional start date of room availability.                                  |
+| `availableUntil`| Date       | ❌       | ❌     | Optional end date of room availability.                                    |
+| `imageUrl`     | String (URL or base64) | ❌ | ❌ | Optional. Can be a URL **or base64-encoded image** string.                |
+| `equipment`    | Array of Strings | ❌  |
 
-2. Setup Instructions
+## 🖼 Image Handling (Important for Frontend)
+- The `imageUrl` field can store either:
+- A **base64-encoded string** if images are uploaded directly
 
 
 #### API Endpoints
@@ -168,6 +199,31 @@ Request Body:
 | DELETE    | `/api/rooms/:id` |Delete a room              | Admin only    |
 
 - Bookings
+# 🗓️ Booking Model - Backend (Mongoose Schema)
+
+This model represents a room booking in the system. Each booking connects a user (must be a **lecturer**) to a room for a specific time range with a purpose.
+
+---
+
+## 🧾 Schema Fields Overview
+
+| Field       | Type             | Required | Description                                                                 |
+|-------------|------------------|----------|-----------------------------------------------------------------------------|
+| `room`      | ObjectId (Room)  | ✅       | Reference to the room being booked. Must exist in the `Room` collection.   |
+| `user`      | ObjectId (User)  | ✅       | Reference to the user making the booking. **Must be a lecturer.**          |
+| `startTime` | Date             | ✅       | Start date and time of the booking.                                        |
+| `endTime`   | Date             | ✅       | End date and time of the booking.                                          |
+| `status`    | String           | ❌       | Booking status: `'active'`, `'completed'`, or `'cancelled'`. Default: `'active'`. |
+| `purpose`   | String           | ✅       | Reason for booking the room (e.g., "Practical class", "Staff meeting").    |
+| `createdAt` | Date             | Auto     | Timestamp when the booking was created.                                    |
+| `updatedAt` | Date             | Auto     | Timestamp when the booking was last updated.                               |
+
+---
+
+## 🧑‍🏫 Role Restriction: **Only Lecturers Can Book**
+
+> ✅ On the frontend, **ensure the logged-in user has a role of `lecturer` before allowing room booking**.  
+You can enforce this via role-based logic when displaying the booking form or sending requests.
 
 * Create Booking
 **POST /api/bookings/room/:roomId**
