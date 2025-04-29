@@ -268,7 +268,7 @@ Request Body:
 | GET    | `/api/bookings/:bookingId`          | Get booking details   | Authenticated |
 | PUT    | `/api/bookings/:bookingId/cancel`   | Cancel a booking      | Authenticated |
 
-
+<!-- 
 # 👤 Get User Profile
 
 - GET /api/users/profile
@@ -291,4 +291,4 @@ Request Body:
 ```
 
 - ❌ Delete User Profile
-- DELETE /api/users/profile
+- DELETE /api/users/profile -->
