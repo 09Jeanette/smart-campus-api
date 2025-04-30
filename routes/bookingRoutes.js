@@ -7,7 +7,7 @@ const { protect, authorize } = require('../middleware/auth');
 // Create a new booking (Student, Lecturer)
 router.post('/room/:roomId',
   protect,
-  authorize('lecturer'),
+  authorize('lecturer', 'student'),
   bookingMiddleware.validateBookingInput,
   bookingMiddleware.checkBookingConflict,
   bookingController.createBooking
