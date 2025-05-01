@@ -10,13 +10,7 @@ exports.createBooking = async function (req, res) {
     const user = req.user;
     const roomId = req.params.roomId;
 
-    // ✅ Only lecturers can book
-    if (user.role !== "lecturer") {
-      return res.status(403).json({
-        status: "failed",
-        message: "Only lecturers are allowed to book rooms.",
-      });
-    }
+
 
     // ✅ Validate time inputs
     const startDateTime = new Date(startTime);

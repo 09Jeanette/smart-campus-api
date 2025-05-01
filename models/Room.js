@@ -14,7 +14,7 @@ const RoomSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['lecture-hall', 'lab', 'meeting-room'],
+    enum: ['lecture-hall', 'lab', 'meeting-room', 'study-room'],
     default: 'lecture-hall'
   },
   building: {

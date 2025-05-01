@@ -7,7 +7,7 @@ const connectDB = require('./config/db.js');
 const roomRoutes = require('./routes/roomRoutes');
 const authRoutes =  require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
-
+const moduleRoutes =  require('./routes/moduleRoutes');
 
 dotenv.config();
 
@@ -23,6 +23,7 @@ app.use(express.json());
 app.use('/api/rooms', roomRoutes);
 app.use('/api/auth',authRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/modules',moduleRoutes);
 
 
 // Root endpoint

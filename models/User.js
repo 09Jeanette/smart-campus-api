@@ -46,6 +46,18 @@ const userSchema = new mongoose.Schema({
     enum: ['student', 'lecturer', 'admin'],
     default: 'student',
   },
+  modulesTeaching: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Module'
+    }
+  ],
+  modulesRegistered: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Module'
+    }
+  ]
 });
 
 // Hash password & generate email before saving

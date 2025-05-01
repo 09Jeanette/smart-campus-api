@@ -137,7 +137,7 @@ This schema defines how room data is stored in MongoDB. Each room has attributes
 |----------------|-------------|----------|--------|-----------------------------------------------------------------------------|
 | `name`         | String      | ✅       | ✅     | The room's name (e.g., "Lab A1"). Must be unique.                          |
 | `capacity`     | Number      | ✅       | ❌     | Minimum of 1. Number of people the room can hold.                          |
-| `type`         | String      | ❌       | ❌     | Room type. One of: `'lecture-hall'`, `'lab'`, `'meeting-room'`. Default: `'lecture-hall'`. |
+| `type`         | String      | ❌       | ❌     | Room type. One of: `'lecture-hall'`, `'lab'`, `'meeting-room'`. `'study-room'`Default: `'lecture-hall'`. |
 | `building`     | String      | ✅       | ❌     | Name or code of the building the room is in.                               |
 | `isAvailable`  | Boolean     | ❌       | ❌     | Whether the room is currently available. Default: `true`.                 |
 | `availableFrom`| Date        | ❌       | ❌     | Optional start date of room availability.                                  |
@@ -268,27 +268,106 @@ Request Body:
 | GET    | `/api/bookings/:bookingId`          | Get booking details   | Authenticated |
 | PUT    | `/api/bookings/:bookingId/cancel`   | Cancel a booking      | Authenticated |
 
-<!-- 
-# 👤 Get User Profile
-
-- GET /api/users/profile
-
-- Returns the currently logged-in user's profile.
-
-- ✏️ Update User Profile
-- PUT /api/users/profile
 
 
-- Body (optional fields):
+
+---
+
+## 🧪 Modules
+
+
+## 📋 API Endpoints Table
+
+| Method | Endpoint         | Access           | Description                            |
+|--------|------------------|------------------|----------------------------------------|
+| POST   | `/create`        | Admin only       | Create a new module                    |
+| DELETE | `/:moduleId`     | Admin only       | Delete a module by ID                  |
+| POST   | `/register`      | Authenticated    | Register user to a module              |
+| POST   | `/add/content`   | Lecturer only    | Add content to a module                |
+| GET    | `/view`          | Authenticated    | View modules user is registered for    |
+| GET    | `/all-modules`          | Authenticated    | View all modules added by admin    |
+
+---
+
+### ✅ Create a Module (Admin only)
+
+**POST** `/api/modules/create`
 
 ```json
-
 {
-  "name": "NewName",
-  "surname": "NewSurname",
-  "password": "newpassword"
+  "moduleName": "Web Technologies",
+  "description": "Learn HTML, CSS, JavaScript, and backend concepts.",
+  "subjectCode": "WEB202"
+}
+```
+###  ✅ Register a Module (Student/Lecturer)
+
+**POST** `/api/modules/register`
+
+```json
+{
+  "moduleId": "681330a8f8b785b5501c2776"
 }
 ```
 
-- ❌ Delete User Profile
-- DELETE /api/users/profile -->
+### ✅ Add Content to a Module (Lecturer only)
+**POST** `/api/modules/add/content`
+
+```json
+{
+  "moduleId": "665209dc24141e713af5186f",
+  "title": "Introduction to HTML",
+  "body": "This lesson covers the basics of HTML structure and tags."
+}
+```
+
+### ✅ View Registered Modules
+**GET**  `/api/modules/view`
+
+### ✅ View All Modules
+**GET** `/api/modules/all-modules`
+
+### ❌ Delete a Module (Admin only)
+**DELETE** `/api/modules/665209dc24141e713af5186f`
+
+### 📋 Module Schema Table
+
+| Field                   | Type                             | Required | Description                                                        |
+|-------------------------|----------------------------------|----------|--------------------------------------------------------------------|
+| `moduleName`            | `String`                         | ✅       | Name of the module (e.g., "Web Development")                       |
+| `description`           | `String`                         | ✅       | A brief summary of what the module covers                          |
+| `subjectCode`           | `String` (unique)                | ✅       | Unique subject code (e.g., "WD101")                                |
+| `createdBy`             | `ObjectId` (ref: User)           | ✅       | ID of the admin/lecturer who created the module                    |
+| `createdByRole`         | `String` ('admin' or 'lecturer') | ✅       | Role of the creator (admin or lecturer)                            |
+| `registeredUsers`       | `Array of ObjectId` (User)       | ❌       | List of users registered to the module                             |
+| `content`               | `Array` of objects               | ❌       | Content added to the module                                        |
+| `content.title`         | `String`                         | ❌       | Title of the content                                               |
+| `content.body`          | `String`                         | ❌       | Body of the content                                                |
+| `content.createdBy`     | `ObjectId` (ref: User)           | ❌       | ID of the lecturer who added the content                           |
+| `content.createdByRole` | `String` ('lecturer')            | ❌       | Role of the user adding content (must be 'lecturer')               |
+| `image`                 | `String`                         | ❌       | Optional image URL or path                                         |
+| `createdAt`, `updatedAt`| `Date`                           | ✅       | Timestamps managed automatically by Mongoose                       |
+
+
+## 🧭 Frontend Responsibilities
+
+### 👑 Admin
+- Create a module (`moduleName`, `description`, `subjectCode`)
+- Delete a module
+- View all created modules
+
+### 👨‍🏫 Lecturer
+- Register for a module using `subjectCode`
+- View modules they are registered in
+- Add content (`title`, `body`) to modules
+- View content inside their modules
+
+### 🎓 Student
+- Register for a module using `subjectCode`
+- View modules they are registered in
+- View learning content posted by lecturers
+
+### 🔐 Auth
+- All routes require token in `Authorization: Bearer <token>` header
+- Handle unauthorized and forbidden requests gracefully
+- Display timestamps and user-friendly error messages on UI
