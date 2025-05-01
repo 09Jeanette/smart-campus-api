@@ -1,1 +1,373 @@
-# smart-campus-api
+
+
+---
+
+# Smart Campus Portal API
+
+The Smart Campus Portal API is a backend service for managing various aspects of a campus portal. This API supports functionalities such as user authentication, room bookings, timetable management, maintenance reporting, and more.
+
+## Running the Application
+**Clone The Application**
+### Step 1: Create a .env File
+In the root directory of the project, create a `.env` file and add the following variables:
+
+```bash
+PORT=8000  
+MONGO_URI=mongodb+srv://smart-campus:OMf8iQZhWK4rzNex@cluster0.ihmuvgc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+JWT_SECRET=your_jwt_secret
+```
+
+### Step 2: Install Dependencies
+```bash
+npm install
+```
+
+### Step 3: Start the Server
+```bash
+npx nodemon server.js
+```
+
+### Step 4: Verify Server Status
+When running successfully, you'll see:
+- Server running on port 8000
+- MongoDB connected: [MongoDB Cluster Address]
+- API available at: http://localhost:8000
+
+## API Setup and Testing Guide
+
+### API Testing with Postman
+Use Postman to test the API endpoints. Ensure you include the JWT token in the Authorization header for protected routes.
+
+## Role-Based Authentication API (Student, Lecturer, Admin)
+
+# 📘 User Model - Backend (Mongoose Schema)
+
+This `User` model defines how user data is stored and validated in MongoDB using Mongoose. It includes logic for secure password handling, role-based email generation, and input validation.
+
+---
+
+## 📦 Fields Defined in the Schema
+
+| Field           | Type    | Required | Unique | Description                                                                 |
+|----------------|---------|----------|--------|-----------------------------------------------------------------------------|
+| `name`         | String  | ✅       | ❌     | User’s first name. Trimmed to remove extra spaces.                         |
+| `surname`      | String  | ✅       | ❌     | User’s last name. Also trimmed.                                            |
+| `studentNumber`| String  | ❌       | ✅     | Used by students. Optional, but must be unique if provided.                |
+| `staffNumber`  | String  | ❌       | ✅     | Used by lecturers. Optional, but must be unique if provided.               |
+| `email`        | String  | ⚠️ (Auto) | ✅     | Validated for format. Auto-generated if not manually set.                  |
+| `password`     | String  | ✅       | ❌     | Must be strong. Will be hashed before saving.                              |
+| `role`         | String  | ❌       | ❌     | Defaults to `'student'`. Options: `'student'`, `'lecturer'`, `'admin'`.   |
+
+---
+
+
+### Features
+- Register/login with **email & password**
+- JWT-based authentication
+- Role-based access control
+- Protected routes for:
+  - Student only
+  - Lecturer only
+  - Admin only
+  - Any authenticated user
+- Passwords hashed with bcrypt
+- Email format validation
+
+### API Endpoints
+
+1. **Register a new user (POST /api/auth/register)**
+ ```json
+    {
+     "name": "John",
+    "surname": "Doe",
+    "role": "student",
+    "studentNumber": "219123456",
+    "password": "StrongP@ssword1"
+    }
+  ```
+
+  ```json
+  {
+   "name": "Admin",
+   "surname": "User",
+   "password": "Admin@123",
+   "role": "admin",
+   "staffNumber": "A001" // Optional for admin
+  }
+```
+- ✅ Student email auto-generated as: 219123456@tut4life.ac.za
+- ✅ Lecturer email auto-generated as: j.doe@tut.ac.za
+- ✅ Admin email auto-generated as: a.user@admin.tut.ac.z
+
+2. **Login user (POST /api/auth/login)**
+```json
+    {
+     "username": "219123456", // can also use staffNumber or generated email
+     "password": "StrongP@ssword1"
+    }
+```
+  
+
+### How to Use the JWT Token
+1. Use the Token in Protected Routes
+    - To access any protected endpoint, copy the token from the response and include it in the Authorization header of your next request.
+    - Example with Postman:
+        - Go to Headers
+        - Add:
+            - Key: `Authorization`
+            - Value: `Bearer <Token>`
+
+The token expires after 1 hour.
+
+
+---
+
+
+# Room Booking System API
+
+# 🏫 Room Model - Backend (Mongoose Schema)
+
+This schema defines how room data is stored in MongoDB. Each room has attributes such as name, capacity, type, building, and availability. It also allows storing images (optionally in base64) and associated equipment.
+
+---
+
+## 🧩 Fields Defined in the Schema
+
+| Field           | Type        | Required | Unique | Description                                                                 |
+|----------------|-------------|----------|--------|-----------------------------------------------------------------------------|
+| `name`         | String      | ✅       | ✅     | The room's name (e.g., "Lab A1"). Must be unique.                          |
+| `capacity`     | Number      | ✅       | ❌     | Minimum of 1. Number of people the room can hold.                          |
+| `type`         | String      | ❌       | ❌     | Room type. One of: `'lecture-hall'`, `'lab'`, `'meeting-room'`. `'study-room'`Default: `'lecture-hall'`. |
+| `building`     | String      | ✅       | ❌     | Name or code of the building the room is in.                               |
+| `isAvailable`  | Boolean     | ❌       | ❌     | Whether the room is currently available. Default: `true`.                 |
+| `availableFrom`| Date        | ❌       | ❌     | Optional start date of room availability.                                  |
+| `availableUntil`| Date       | ❌       | ❌     | Optional end date of room availability.                                    |
+| `imageUrl`     | String (URL or base64) | ❌ | ❌ | Optional. Can be a URL **or base64-encoded image** string.                |
+| `equipment`    | Array of Strings | ❌  |
+
+## 🖼 Image Handling (Important for Frontend)
+- The `imageUrl` field can store either:
+- A **base64-encoded string** if images are uploaded directly
+
+
+#### API Endpoints
+- Rooms
+* Create a Room (Admin only)
+**POST /api/rooms**
+Request Body:
+```json
+{
+  "name": "LH-101",
+  "capacity": 80,
+  "type": "lecture-hall",
+  "building": "Science Block",
+  "equipment": ["projector", "whiteboard"],
+  "description": "Main lecture hall"
+}
+```
+
+* Get All Rooms
+**GET /api/rooms**
+
+* Get All Available Rooms
+**GET /api/rooms/available**
+
+* Get Available Rooms by Type
+**GET /api/rooms/available?type=lecture-hall**
+
+* Update Room Details (Admin only)
+**PUT /api/rooms/:room_id**
+Request Body:
+```json
+{
+  "capacity": 100,
+  "equipment": ["projector", "whiteboard", "sound-system"]
+}
+```
+
+* Delete Room (Admin only)
+**DELETE /api/rooms/:id**
+
+#### Rooms API Endpoints Summary
+
+| Method | Endpoint                    | Description                        | Access        |
+|--------|-----------------------------|------------------------------------|---------------|
+| POST   | `/api/rooms`                | Create a new room                  | Admin only    |
+| GET    | `/api/rooms`                | Get all rooms                      | Authenticated |
+| GET    | `/api/rooms/available`   or `/api/rooms/available?type=lecture-hall`   | Get all available rooms/ by type        | Authenticated |
+| PUT    | `/api/rooms/:room_id*` | Update the room info           | Admin only    |
+| DELETE    | `/api/rooms/:id` |Delete a room              | Admin only    |
+
+- Bookings
+# 🗓️ Booking Model - Backend (Mongoose Schema)
+
+This model represents a room booking in the system. Each booking connects a user (must be a **lecturer**) to a room for a specific time range with a purpose.
+
+---
+
+## 🧾 Schema Fields Overview
+
+| Field       | Type             | Required | Description                                                                 |
+|-------------|------------------|----------|-----------------------------------------------------------------------------|
+| `room`      | ObjectId (Room)  | ✅       | Reference to the room being booked. Must exist in the `Room` collection.   |
+| `user`      | ObjectId (User)  | ✅       | Reference to the user making the booking. **Must be a lecturer.**          |
+| `startTime` | Date             | ✅       | Start date and time of the booking.                                        |
+| `endTime`   | Date             | ✅       | End date and time of the booking.                                          |
+| `status`    | String           | ❌       | Booking status: `'active'`, `'completed'`, or `'cancelled'`. Default: `'active'`. |
+| `purpose`   | String           | ✅       | Reason for booking the room (e.g., "Practical class", "Staff meeting").    |
+| `createdAt` | Date             | Auto     | Timestamp when the booking was created.                                    |
+| `updatedAt` | Date             | Auto     | Timestamp when the booking was last updated.                               |
+
+---
+
+## 🧑‍🏫 Role Restriction: **Only Lecturers Can Book**
+
+> ✅ On the frontend, **ensure the logged-in user has a role of `lecturer` before allowing room booking**.  
+You can enforce this via role-based logic when displaying the booking form or sending requests.
+
+* Create Booking
+**POST /api/bookings/room/:roomId**
+
+Request Body:
+
+```json
+{
+  "startTime": "2023-11-15T09:00:00Z",
+  "endTime": "2023-11-15T11:00:00Z",
+  "purpose": "CS101 Lecture",
+  "description": "Introduction to Programming"
+}
+```
+### Frontend Validation:
+- On the frontend, the following validation checks are performed before a booking can be created:
+
+- Check if the start time and end time are valid future dates.
+
+- Ensure that the start time is not in the past.
+
+- Ensure that the end time is not before the start time.
+
+- Ensure that the end time is not in the past.
+
+* Get User Bookings
+**GET /api/bookings/my-bookings**
+
+* Get Booking Details
+**GET /api/bookings/:bookingId**
+
+* Cancel Booking
+**PUT /api/bookings/:bookingId/cancel**
+
+
+#### Bookings API Endpoints summary
+
+| Method | Endpoint                            | Description           | Access        |
+|--------|-------------------------------------|-----------------------|---------------|
+| POST   | `/api/bookings/room/:roomId`        | Create a booking      | Authenticated |
+| GET    | `/api/bookings/my-bookings`         | Get user bookings     | Authenticated |
+| GET    | `/api/bookings/:bookingId`          | Get booking details   | Authenticated |
+| PUT    | `/api/bookings/:bookingId/cancel`   | Cancel a booking      | Authenticated |
+
+
+
+
+---
+
+## 🧪 Modules
+
+
+## 📋 API Endpoints Table
+
+| Method | Endpoint         | Access           | Description                            |
+|--------|------------------|------------------|----------------------------------------|
+| POST   | `/create`        | Admin only       | Create a new module                    |
+| DELETE | `/:moduleId`     | Admin only       | Delete a module by ID                  |
+| POST   | `/register`      | Authenticated    | Register user to a module              |
+| POST   | `/add/content`   | Lecturer only    | Add content to a module                |
+| GET    | `/view`          | Authenticated    | View modules user is registered for    |
+| GET    | `/all-modules`          | Authenticated    | View all modules added by admin    |
+
+---
+
+### ✅ Create a Module (Admin only)
+
+**POST** `/api/modules/create`
+
+```json
+{
+  "moduleName": "Web Technologies",
+  "description": "Learn HTML, CSS, JavaScript, and backend concepts.",
+  "subjectCode": "WEB202"
+}
+```
+###  ✅ Register a Module (Student/Lecturer)
+
+**POST** `/api/modules/register`
+
+```json
+{
+  "moduleId": "681330a8f8b785b5501c2776"
+}
+```
+
+### ✅ Add Content to a Module (Lecturer only)
+**POST** `/api/modules/add/content`
+
+```json
+{
+  "moduleId": "665209dc24141e713af5186f",
+  "title": "Introduction to HTML",
+  "body": "This lesson covers the basics of HTML structure and tags."
+}
+```
+
+### ✅ View Registered Modules
+**GET**  `/api/modules/view`
+
+### ✅ View All Modules
+**GET** `/api/modules/all-modules`
+
+### ❌ Delete a Module (Admin only)
+**DELETE** `/api/modules/665209dc24141e713af5186f`
+
+### 📋 Module Schema Table
+
+| Field                   | Type                             | Required | Description                                                        |
+|-------------------------|----------------------------------|----------|--------------------------------------------------------------------|
+| `moduleName`            | `String`                         | ✅       | Name of the module (e.g., "Web Development")                       |
+| `description`           | `String`                         | ✅       | A brief summary of what the module covers                          |
+| `subjectCode`           | `String` (unique)                | ✅       | Unique subject code (e.g., "WD101")                                |
+| `createdBy`             | `ObjectId` (ref: User)           | ✅       | ID of the admin/lecturer who created the module                    |
+| `createdByRole`         | `String` ('admin' or 'lecturer') | ✅       | Role of the creator (admin or lecturer)                            |
+| `registeredUsers`       | `Array of ObjectId` (User)       | ❌       | List of users registered to the module                             |
+| `content`               | `Array` of objects               | ❌       | Content added to the module                                        |
+| `content.title`         | `String`                         | ❌       | Title of the content                                               |
+| `content.body`          | `String`                         | ❌       | Body of the content                                                |
+| `content.createdBy`     | `ObjectId` (ref: User)           | ❌       | ID of the lecturer who added the content                           |
+| `content.createdByRole` | `String` ('lecturer')            | ❌       | Role of the user adding content (must be 'lecturer')               |
+| `image`                 | `String`                         | ❌       | Optional image URL or path                                         |
+| `createdAt`, `updatedAt`| `Date`                           | ✅       | Timestamps managed automatically by Mongoose                       |
+
+
+## 🧭 Frontend Responsibilities
+
+### 👑 Admin
+- Create a module (`moduleName`, `description`, `subjectCode`)
+- Delete a module
+- View all created modules
+
+### 👨‍🏫 Lecturer
+- Register for a module using `subjectCode`
+- View modules they are registered in
+- Add content (`title`, `body`) to modules
+- View content inside their modules
+
+### 🎓 Student
+- Register for a module using `subjectCode`
+- View modules they are registered in
+- View learning content posted by lecturers
+
+### 🔐 Auth
+- All routes require token in `Authorization: Bearer <token>` header
+- Handle unauthorized and forbidden requests gracefully
+- Display timestamps and user-friendly error messages on UI
