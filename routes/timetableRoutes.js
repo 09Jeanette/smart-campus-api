@@ -5,14 +5,14 @@ const { protect, authorize } = require("../middleware/auth");
 
 // Admin-only routes
 router.post(
-  "/modules/:moduleId/timetable",
+  "/modules/:moduleId",
   protect,
   authorize("admin"),
   timetableController.createTimetable
 );
 
 router.put(
-  "/timetable/:timetableId",
+  "/:timetableId",
   protect,
   authorize("admin"),
   timetableController.updateTimetable
@@ -27,12 +27,11 @@ router.delete(
 
 // Available to all authenticated users
 router.get(
-  "/modules/:moduleId/timetable",
+  "/modules/:moduleId",
+  protect,
   timetableController.getModuleTimetable
 );
 
-router.get("/users/:userId/timetable", timetableController.getUserTimetable);
-
-router.get("/me/timetable", timetableController.getUserTimetable);
+router.get("/myTimetable", protect, timetableController.getUserTimetable);
 
 module.exports = router;

@@ -61,64 +61,55 @@ exports.getModuleTimetable = async (req, res, next) => {
   }
 };
 
-// Get combined timetable for a user
 exports.getUserTimetable = async (req, res, next) => {
   try {
-    const requestedUserId = req.params.userId;
-    const currentUserId = req.user._id;
-    const currentUserRole = req.user.role;
+    const userId = req.user._id;
 
-    // Authorization check
-    if (requestedUserId && requestedUserId !== currentUserId.toString() && 
-        currentUserRole !== 'admin' && currentUserRole !== 'lecturer') {
-      return res.status(403).json({ 
-        message: 'Access denied - You can only view your own timetable' 
-      });
-    }
-
-    const userId = requestedUserId || currentUserId;
     
-    // Get user with registered modules
-    const user = await User.findById(userId).populate('modulesRegistered');
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+    const modules = await Module.find({ registeredUsers: userId });
+
+    if (!modules || modules.length === 0) {
+      return res.status(404).json({ message: 'You are not registered for any modules.' });
     }
 
-    // Get timetables for all registered modules
+    const moduleIds = modules.map(m => m._id);
+
+    // 2. Fetch timetables for these modules
     const timetables = await Timetable.find({
-      module: { $in: user.modulesRegistered }
+      module: { $in: moduleIds }
     }).populate('module', 'moduleName subjectCode');
-    
-    // Combine all sessions with module info
-    const combinedTimetable = timetables.flatMap(timetable => {
-      return timetable.sessions.map(session => ({
+
+    // 3. Combine all sessions with module info
+    const combinedTimetable = timetables.flatMap(timetable =>
+      timetable.sessions.map(session => ({
         ...session.toObject(),
         moduleName: timetable.module.moduleName,
         subjectCode: timetable.module.subjectCode
-      }));
-    });
-    
-    // Sort by day and time
+      }))
+    );
+
+    // 4. Sort by day and time
     const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     combinedTimetable.sort((a, b) => {
-      if (dayOrder.indexOf(a.day) !== dayOrder.indexOf(b.day)) {
-        return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
-      }
-      return a.startTime.localeCompare(b.startTime);
+      const dayDiff = dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
+      return dayDiff !== 0 ? dayDiff : a.startTime.localeCompare(b.startTime);
     });
-    
+
+    // 5. Return response
     res.json({
       user: {
-        name: user.name,
-        surname: user.surname,
-        studentNumber: user.studentNumber
+        name: req.user.name,
+        surname: req.user.surname,
+        studentNumber: req.user.studentNumber
       },
       timetable: combinedTimetable
     });
+
   } catch (error) {
     next(error);
   }
 };
+
 
 // Update timetable (Admin only)
 exports.updateTimetable = async (req, res, next) => {
