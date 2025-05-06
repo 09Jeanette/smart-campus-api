@@ -3,6 +3,7 @@ const router = express.Router();
 const roomController = require('../controllers/roomController');
 const { protect, authorize } = require('../middleware/auth');
 
+
 // Create a new room (Admin only)
 router.post('/',
   protect,
@@ -21,6 +22,8 @@ router.get('/available',
   protect,
   roomController.getAvailableRoomsByType
 );
+
+router.get('/:roomId/availability', protect, roomController.getRoomAvailability);
 
 // Update room details (Admin only)
 router.put('/:id',

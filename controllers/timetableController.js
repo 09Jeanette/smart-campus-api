@@ -1,29 +1,39 @@
 const Timetable = require('../models/Timetable');
 const Module = require('../models/Module');
-const User = require('../models/User');
+const Room = require('../models/Room');
 
 // Create timetable for a module (Admin only)
 exports.createTimetable = async (req, res, next) => {
   try {
     const { moduleId } = req.params;
     const { sessions } = req.body;
-    
-    // Verify module exists
+
+    // 1. Check if module exists
     const module = await Module.findById(moduleId);
     if (!module) {
       return res.status(404).json({ message: 'Module not found' });
     }
-    
-    // Create timetable
+
+    // 2. Validate that each roomName in sessions exists in the Room collection
+    for (const session of sessions) {
+      const roomExists = await Room.findOne({ name: session.roomName });
+      if (!roomExists) {
+        return res.status(400).json({
+          message: `Room "${session.roomName}" does not exist in the system`
+        });
+      }
+    }
+
+    // 3. Create timetable
     const timetable = new Timetable({
       module: moduleId,
       sessions,
       createdBy: req.user._id
     });
-    
+
     await timetable.save();
-    
     res.status(201).json(timetable);
+
   } catch (error) {
     next(error);
   }

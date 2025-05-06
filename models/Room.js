@@ -12,6 +12,10 @@ const RoomSchema = new mongoose.Schema({
     required: true,
     min: 1
   },
+  currentOccupancy: {
+    type: Number,
+    default: 0
+  },
   type: {
     type: String,
     enum: ['lecture-hall', 'lab', 'meeting-room', 'study-room'],

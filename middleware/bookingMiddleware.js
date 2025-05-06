@@ -1,7 +1,7 @@
 const Booking = require('../models/Booking');
 const Room = require('../models/Room');
 
-// Validate booking input
+
 exports.validateBookingInput = (req, res, next) => {
   const { startTime, endTime, purpose } = req.body;
 
@@ -69,4 +69,14 @@ exports.checkBookingOwnership = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+
+exports.verifyStudent = (req, res, next) => {
+  if (req.user.role !== 'student') {
+    return res.status(403).json({
+      status: "failed",
+      message: "Only students can book rooms"
+    });
+  }
+  next();
 };

@@ -26,11 +26,10 @@ const sessionSchema = new mongoose.Schema({
       message: 'Session must be between 0-3 hours and end time must be after start time'
     }
   },
-  room: {
+  roomName: {
     type: String,
-    required: true,
-    trim: true
-  }
+    required: true
+  }  
 });
 
 const timetableSchema = new mongoose.Schema({

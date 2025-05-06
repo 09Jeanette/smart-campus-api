@@ -220,9 +220,9 @@ This model represents a room booking in the system. Each booking connects a user
 
 ---
 
-## 🧑‍🏫 Role Restriction: **Only Lecturers and Students Can Book**
+## 🧑‍🏫 Role Restriction: **Only  Students Can Book**
 
-> ✅ On the frontend, **ensure the logged-in user has a role of `lecturer` before allowing room booking**.  
+> ✅ On the frontend, **ensure the logged-in user has a role of `student` before allowing room booking**.  
 You can enforce this via role-based logic when displaying the booking form or sending requests.
 
 * Create Booking
@@ -232,9 +232,9 @@ Request Body:
 
 ```json
 {
-  "startTime": "2023-11-15T09:00:00Z",
-  "endTime": "2023-11-15T11:00:00Z",
-  "purpose": "CS101 Lecture",
+  "startTime": "2025-11-15T09:00:00Z",
+  "endTime": "2025-11-15T11:00:00Z",
+  "purpose": "Studying",
   "description": "Introduction to Programming"
 }
 ```
