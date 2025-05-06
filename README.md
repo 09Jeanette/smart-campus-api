@@ -399,7 +399,7 @@ This API allows **students** and **lecturers** to report maintenance issues. Onl
 
 ---
 
-## 🧾 Models
+# 🧾 Models
 
 | Field Name   | Type                | Required | Description |
 |--------------|---------------------|----------|-------------|
@@ -431,4 +431,135 @@ This API allows **students** and **lecturers** to report maintenance issues. Onl
     "_id": "665b2aa299df1a0012456790",
     "status": "in progress"
   }
+```
+
+# 📚 Appointment Booking Feature
+
+This feature allows **students** to book appointments, **lecturers** to respond (accept/decline), and **both parties** to receive notifications accordingly.
+
+---
+
+## 🔧 Models Used
+
+### 🔸 Appointment Model
+
+| Field     | Type                   | Required | Description                         |
+|-----------|------------------------|----------|-------------------------------------|
+| student   | ObjectId (ref: User)   | ✅        | Student who booked the appointment |
+| lecturer  | ObjectId (ref: User)   | ✅        | Lecturer receiving the appointment |
+| module    | ObjectId (ref: Module) | ✅        | Module related to the appointment  |
+| date      | Date                   | ✅        | Scheduled date/time                |
+| status    | String (pending, accepted, declined) | ❌ | Default is `pending`              |
+| createdAt | Date                   | ❌        | Auto timestamp                     |
+
+---
+
+### 🔸 Notification Model
+
+| Field     | Type                 | Required | Description                       |
+|-----------|----------------------|----------|-----------------------------------|
+| user      | ObjectId (ref: User) | ✅        | User receiving the notification   |
+| content   | String               | ✅        | Text of the notification          |
+| read      | Boolean              | ❌        | Whether the notification is read |
+| createdAt | Date                 | ❌        | Auto timestamp                   |
+
+---
+
+## 🚀 API Endpoints
+
+### ✅ `POST api/appointments/book`
+- **Role**: Student  
+- **Description**: Book an appointment with a lecturer  
+- **Auth**: Required
+
+
+```json
+{
+  "lecturerId": "681317f5ec4f3b1f13e11d34",
+  "moduleId": "681330d0f8b785b5501c2779",
+  "date": "2025-05-08T13:00:00.000Z"
+}
+```
+
+---
+
+### ✅ `POST api/appointments/respond`
+- **Role**: Lecturer  
+- **Description**: Accept or decline an appointment  
+- **Auth**: Required
+
+```json
+{
+  "appointmentId": "6648f1e2c12345001a123abc",
+  "status": "accepted"
+}
+```
+
+---
+
+### ✅ `GET api/appointments/myAppointments`
+- **Role**: Student  
+- **Description**: View your appointments  
+- **Auth**: Required
+
+---
+
+### ✅ `GET api/appointments/lecturer/appointments`
+- **Role**: Student  
+- **Description**: View your appointments  
+- **Auth**: Required
+
+---
+
+
+## 📥 Sample Notification Texts
+
+- `"Student Jeanette has booked an appointment for module CS101 on 2025-05-08."`
+- `"Your appointment with Dr. Mokoena for module CS101 has been accepted."`
+
+
+
+# Smart Campus Notification System
+
+This is a backend API for the notification system, where users can receive notifications about various events. It includes functionality for sending, retrieving, and marking notifications as read.
+
+## Features
+- **Send Notifications**: Notifications can be sent to a user or all users registered in a specific module.
+- **Get Notifications**: Retrieve notifications for a specific user, optionally filtered by module.
+- **Mark Notifications as Read**: Mark individual notifications as read.
+- **Edit Notifications**: Update the content of a notification.
+
+## Endpoints
+
+### 1. Send Notification
+
+**POST** `api/notifications/sendNotification`
+
+#### Request Body:
+```json
+{
+  "content": "Your notification content here",
+  "module": "moduleId"
+}
+```
+### 2. Get Notifications
+**GET** `api/notifications/getNotifications`
+
+Query Parameters:
+module: The ID of the module (optional).
+
+### 3. Mark Notification as Read
+**PATCH** `api/notifications/markAsRead/:id`
+
+URL Parameters:
+id: The ID of the notification to mark as read.
+
+### 4. Edit Notification
+**PUT** `api/notifications/updateNotification`
+
+```json
+{
+  "notificationId": "notificationId",
+  "newContent": "Updated notification content here"
+}
 ```
