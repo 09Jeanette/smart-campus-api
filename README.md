@@ -220,9 +220,9 @@ This model represents a room booking in the system. Each booking connects a user
 
 ---
 
-## 🧑‍🏫 Role Restriction: **Only Lecturers Can Book**
+## 🧑‍🏫 Role Restriction: **Only  Students Can Book**
 
-> ✅ On the frontend, **ensure the logged-in user has a role of `lecturer` before allowing room booking**.  
+> ✅ On the frontend, **ensure the logged-in user has a role of `student` before allowing room booking**.  
 You can enforce this via role-based logic when displaying the booking form or sending requests.
 
 * Create Booking
@@ -232,9 +232,9 @@ Request Body:
 
 ```json
 {
-  "startTime": "2023-11-15T09:00:00Z",
-  "endTime": "2023-11-15T11:00:00Z",
-  "purpose": "CS101 Lecture",
+  "startTime": "2025-11-15T09:00:00Z",
+  "endTime": "2025-11-15T11:00:00Z",
+  "purpose": "Studying",
   "description": "Introduction to Programming"
 }
 ```
@@ -467,7 +467,7 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ## 🚀 API Endpoints
 
-### ✅ `POST api/appointments/book`
+### ✅ `POST api/appointments/book` (Student)
 - **Role**: Student  
 - **Description**: Book an appointment with a lecturer  
 - **Auth**: Required
@@ -483,7 +483,7 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ---
 
-### ✅ `POST api/appointments/respond`
+### ✅ `POST api/appointments/respond` (Lecturer)
 - **Role**: Lecturer  
 - **Description**: Accept or decline an appointment  
 - **Auth**: Required
@@ -497,14 +497,14 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ---
 
-### ✅ `GET api/appointments/myAppointments`
+### ✅ `GET api/appointments/myAppointments` (Students)
 - **Role**: Student  
 - **Description**: View your appointments  
 - **Auth**: Required
 
 ---
 
-### ✅ `GET api/appointments/lecturer/appointments`
+### ✅ `GET api/appointments/lecturer/appointments` (Lecturer)
 - **Role**: Student  
 - **Description**: View your appointments  
 - **Auth**: Required
@@ -531,9 +531,9 @@ This is a backend API for the notification system, where users can receive notif
 
 ## Endpoints
 
-### 1. Send Notification
+### 1. Send Notification (Lecturer , Admin)
 
-**POST** `api/notifications/sendNotification`
+**POST** `api/notifications/sendNotification` 
 
 #### Request Body:
 ```json
@@ -542,19 +542,19 @@ This is a backend API for the notification system, where users can receive notif
   "module": "moduleId"
 }
 ```
-### 2. Get Notifications
+### 2. Get Notifications (Students,Lectures)
 **GET** `api/notifications/getNotifications`
 
 Query Parameters:
 module: The ID of the module (optional).
 
-### 3. Mark Notification as Read
+### 3. Mark Notification as Read (Students,Lectures)
 **PATCH** `api/notifications/markAsRead/:id`
 
 URL Parameters:
 id: The ID of the notification to mark as read.
 
-### 4. Edit Notification
+### 4. Edit Notification  (Lecturer , Admin)
 **PUT** `api/notifications/updateNotification`
 
 ```json
@@ -563,3 +563,139 @@ id: The ID of the notification to mark as read.
   "newContent": "Updated notification content here"
 }
 ```
+
+
+# Smart Campus API - Timetable Feature
+
+This section of the Smart Campus API provides functionality for managing timetables. Admins can create timetables for modules, while lecturers and students can retrieve their timetables.
+
+
+## Routes
+
+### POST /api/timetables/create
+
+**Purpose**: Admin can create timetables for modules, including the assigned lecturers and students.
+
+**Authentication**:
+
+**Request Body**:
+
+```json
+{
+  "moduleId": "moduleId123",
+  "day": "Monday",
+  "time": "10:00 AM",
+  "locationId": "roomId123",
+  "lecturers": ["lecturerId1", "lecturerId2"],
+  "students": ["studentId1", "studentId2", "studentId3"]
+}
+```
+
+
+# 📅 Timetable Management API
+
+This module handles the creation, updating, deletion, and viewing of academic timetables for modules. It enforces strict validation including session times, room name requirements, and minimum weekly session rules.
+
+---
+
+## 🧩 Timetable Model Schema
+
+### 🗓️ `Timetable`
+
+| Field      | Type                       | Description                              | Required |
+|------------|----------------------------|------------------------------------------|----------|
+| module     | ObjectId (ref: Module)     | The module the timetable belongs to      | ✅ Yes    |
+| sessions   | Array of `Session`         | The list of class sessions               | ✅ Yes    |
+| createdBy  | ObjectId (ref: User)       | The user (admin) who created the timetable | ✅ Yes |
+| createdAt  | Date                       | Timestamp of when the timetable was created | ❌ No (default: now) |
+
+> **Validation Rules:**
+> - Minimum of **2 sessions** per timetable
+> - Sessions must be on **at least 2 different days**
+
+---
+
+### 🕒 `Session` (Subdocument)
+
+| Field     | Type   | Description                                      | Constraints                         | Required |
+|-----------|--------|--------------------------------------------------|-------------------------------------|----------|
+| day       | String | Day of the week                                  | One of: Monday–Saturday             | ✅ Yes    |
+| startTime | String | Start time of session                            | 24-hour format `HH:mm`              | ✅ Yes    |
+| endTime   | String | End time of session                              | Must be after `startTime` & ≤ 3 hrs | ✅ Yes    |
+| roomName  | String | Room where the session is held                   | Any string                          | ✅ Yes    |
+
+> **Validation Rules for Sessions:**
+> - Time format must be `HH:mm` (e.g. `09:00`)
+> - Duration must be **greater than 0 and up to 3 hours**
+> - End time must be **after** start time
+
+---
+
+## 🚦 Routes
+
+### 🔐 Admin-Only
+
+| Method | Endpoint                                  | Description                      |
+|--------|-------------------------------------------|----------------------------------|
+| POST   | `/api/timetables/modules/:moduleId`        | Create a new timetable           |
+| PUT    | `/api/timetables/:timetableId`             | Update a timetable               |
+| DELETE | `/api/timetables/:timetableId`   | Delete a timetable               |
+
+### ✅ Authenticated Users
+
+| Method | Endpoint                                  | Description                           |
+|--------|-------------------------------------------|---------------------------------------|
+| GET    | `/api/timetable/modules/:moduleId`        | Get a timetable for a module          |
+| GET    | `/api/timetable/myTimetable`              | Get the current user's timetable      |
+
+---
+
+## 🧪 Sample Payload for Creating a Timetable
+
+```json
+{
+  "sessions": [
+    {
+      "day": "Monday",
+      "startTime": "09:00",
+      "endTime": "11:00",
+      "roomName": "Lab 1"
+    },
+    {
+      "day": "Wednesday",
+      "startTime": "13:00",
+      "endTime": "15:00",
+      "roomName": "Room 101"
+    }
+  ]
+}
+```
+
+## 📊 Admin Statistics Endpoint
+
+This endpoint provides administrative statistics such as totals and metrics for system data (e.g. number of users, modules, timetables, etc.).
+
+---
+
+### 🔐 Route
+
+| Method | Endpoint        | Description                    | Access        |
+|--------|------------------|--------------------------------|----------------|
+| GET    | `/api/admin/stats` | Retrieve system statistics     | Admin only     |
+
+---
+
+### 🔒 Middleware
+
+- `protect` — Ensures the request is made by an authenticated user (JWT token required)
+- `authorize('admin')` — Restricts access to admin users only
+
+---
+
+### 📥 Example Request
+
+```http
+GET /api/admin/stats
+Authorization: Bearer <token>
+
+

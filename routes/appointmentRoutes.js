@@ -10,7 +10,7 @@ router.post('/book',protect,authorize('student'), appointmentController.bookAppo
 router.post('/respond',protect,authorize('lecturer'), appointmentController.respondToAppointment);
 
 // Route for students to view their appointments
-router.get('/myAppointments',protect,authorize('student,lecturer'), appointmentController.viewAppointments);
+router.get('/myAppointments',protect, appointmentController.viewAppointments);
 
 router.get('/lecturer/appointments', protect,authorize('lecturer'), appointmentController.viewLecturerAppointments);
 

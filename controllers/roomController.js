@@ -1,5 +1,6 @@
 const Room = require("../models/Room");
 const Booking = require("../models/Booking");
+const { getRoomAvailability } = require('../utils/roomUtils');
 
 // Create a new room (Admin only)
 exports.createRoom = async function (req, res) {
@@ -127,6 +128,36 @@ exports.deleteRoom = async (req, res) => {
     res.status(500).json({ 
       status: "failed", 
       message: err.message 
+    });
+  }
+};
+
+exports.getRoomAvailability = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+    const { date } = req.query;
+    
+    const checkDate = date ? new Date(date) : new Date();
+    
+    const room = await Room.findById(roomId);
+    if (!room) {
+      return res.status(404).json({ status: "failed", message: "Room not found" });
+    }
+    
+    const availability = await getRoomAvailability(roomId, checkDate);
+    
+    return res.status(200).json({
+      status: "succeeded",
+      data: {
+        room,
+        date: checkDate,
+        availability
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({
+      status: "failed",
+      message: err.message
     });
   }
 };
