@@ -590,3 +590,112 @@ This section of the Smart Campus API provides functionality for managing timetab
   "students": ["studentId1", "studentId2", "studentId3"]
 }
 ```
+
+
+# 📅 Timetable Management API
+
+This module handles the creation, updating, deletion, and viewing of academic timetables for modules. It enforces strict validation including session times, room name requirements, and minimum weekly session rules.
+
+---
+
+## 🧩 Timetable Model Schema
+
+### 🗓️ `Timetable`
+
+| Field      | Type                       | Description                              | Required |
+|------------|----------------------------|------------------------------------------|----------|
+| module     | ObjectId (ref: Module)     | The module the timetable belongs to      | ✅ Yes    |
+| sessions   | Array of `Session`         | The list of class sessions               | ✅ Yes    |
+| createdBy  | ObjectId (ref: User)       | The user (admin) who created the timetable | ✅ Yes |
+| createdAt  | Date                       | Timestamp of when the timetable was created | ❌ No (default: now) |
+
+> **Validation Rules:**
+> - Minimum of **2 sessions** per timetable
+> - Sessions must be on **at least 2 different days**
+
+---
+
+### 🕒 `Session` (Subdocument)
+
+| Field     | Type   | Description                                      | Constraints                         | Required |
+|-----------|--------|--------------------------------------------------|-------------------------------------|----------|
+| day       | String | Day of the week                                  | One of: Monday–Saturday             | ✅ Yes    |
+| startTime | String | Start time of session                            | 24-hour format `HH:mm`              | ✅ Yes    |
+| endTime   | String | End time of session                              | Must be after `startTime` & ≤ 3 hrs | ✅ Yes    |
+| roomName  | String | Room where the session is held                   | Any string                          | ✅ Yes    |
+
+> **Validation Rules for Sessions:**
+> - Time format must be `HH:mm` (e.g. `09:00`)
+> - Duration must be **greater than 0 and up to 3 hours**
+> - End time must be **after** start time
+
+---
+
+## 🚦 Routes
+
+### 🔐 Admin-Only
+
+| Method | Endpoint                                  | Description                      |
+|--------|-------------------------------------------|----------------------------------|
+| POST   | `/api/timetables/modules/:moduleId`        | Create a new timetable           |
+| PUT    | `/api/timetables/:timetableId`             | Update a timetable               |
+| DELETE | `/api/timetables/:timetableId`   | Delete a timetable               |
+
+### ✅ Authenticated Users
+
+| Method | Endpoint                                  | Description                           |
+|--------|-------------------------------------------|---------------------------------------|
+| GET    | `/api/timetable/modules/:moduleId`        | Get a timetable for a module          |
+| GET    | `/api/timetable/myTimetable`              | Get the current user's timetable      |
+
+---
+
+## 🧪 Sample Payload for Creating a Timetable
+
+```json
+{
+  "sessions": [
+    {
+      "day": "Monday",
+      "startTime": "09:00",
+      "endTime": "11:00",
+      "roomName": "Lab 1"
+    },
+    {
+      "day": "Wednesday",
+      "startTime": "13:00",
+      "endTime": "15:00",
+      "roomName": "Room 101"
+    }
+  ]
+}
+```
+
+## 📊 Admin Statistics Endpoint
+
+This endpoint provides administrative statistics such as totals and metrics for system data (e.g. number of users, modules, timetables, etc.).
+
+---
+
+### 🔐 Route
+
+| Method | Endpoint        | Description                    | Access        |
+|--------|------------------|--------------------------------|----------------|
+| GET    | `/api/admin/stats` | Retrieve system statistics     | Admin only     |
+
+---
+
+### 🔒 Middleware
+
+- `protect` — Ensures the request is made by an authenticated user (JWT token required)
+- `authorize('admin')` — Restricts access to admin users only
+
+---
+
+### 📥 Example Request
+
+```http
+GET /api/admin/stats
+Authorization: Bearer <token>
+
+

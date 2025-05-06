@@ -19,7 +19,7 @@ router.put(
 );
 
 router.delete(
-  "/timetable/:timetableId",
+  "/:timetableId",
   protect,
   authorize("admin"),
   timetableController.deleteTimetable
