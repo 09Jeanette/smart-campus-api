@@ -18,7 +18,7 @@ router.delete('/:moduleId', protect, authorize('admin'), deleteModule);
 router.post('/register', protect, registerModule);
 
 // Lecturers add content to their modules
-router.post('/add/content', protect,authorize('lecture'), addContentToModule);
+router.post('/add/content', protect, addContentToModule);
 
 // View the modules that the user is registered for (students and lecturers)
 router.get('/view', protect, viewModules);

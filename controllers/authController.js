@@ -19,7 +19,7 @@ exports.register = async (req, res) => {
       email = `${studentNumber.toLowerCase()}@tut4life.ac.za`;
     } else if (role === 'lecturer' && staffNumber) {
       email = `${name[0].toLowerCase()}.${surname.toLowerCase()}@tut.ac.za`;
-      } else {
+      } else{
         // If no staffNumber, use a generic admin email format
         email = `${name[0].toLowerCase()}.${surname.toLowerCase()}@admin.tut.ac.za`;
       }

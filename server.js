@@ -8,6 +8,9 @@ const roomRoutes = require('./routes/roomRoutes');
 const authRoutes =  require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const moduleRoutes =  require('./routes/moduleRoutes');
+const maintenanceRoutes = require('./routes/maintenanceRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 dotenv.config();
 
@@ -24,6 +27,9 @@ app.use('/api/rooms', roomRoutes);
 app.use('/api/auth',authRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/modules',moduleRoutes);
+app.use('/api/maintenance', maintenanceRoutes);
+app.use('/api/appointments',appointmentRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 
 // Root endpoint
