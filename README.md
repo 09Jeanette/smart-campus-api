@@ -220,7 +220,7 @@ This model represents a room booking in the system. Each booking connects a user
 
 ---
 
-## 🧑‍🏫 Role Restriction: **Only Lecturers Can Book**
+## 🧑‍🏫 Role Restriction: **Only Lecturers and Students Can Book**
 
 > ✅ On the frontend, **ensure the logged-in user has a role of `lecturer` before allowing room booking**.  
 You can enforce this via role-based logic when displaying the booking form or sending requests.
@@ -273,7 +273,7 @@ Request Body:
 
 ---
 
-## 🧪 Modules
+# 🧪 Modules
 
 
 ## 📋 API Endpoints Table
@@ -399,7 +399,7 @@ This API allows **students** and **lecturers** to report maintenance issues. Onl
 
 ---
 
-# 🧾 Models
+## 🧾 Models
 
 | Field Name   | Type                | Required | Description |
 |--------------|---------------------|----------|-------------|
@@ -467,7 +467,7 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ## 🚀 API Endpoints
 
-### ✅ `POST api/appointments/book`
+### ✅ `POST api/appointments/book` (Student)
 - **Role**: Student  
 - **Description**: Book an appointment with a lecturer  
 - **Auth**: Required
@@ -483,7 +483,7 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ---
 
-### ✅ `POST api/appointments/respond`
+### ✅ `POST api/appointments/respond` (Lecturer)
 - **Role**: Lecturer  
 - **Description**: Accept or decline an appointment  
 - **Auth**: Required
@@ -497,14 +497,14 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ---
 
-### ✅ `GET api/appointments/myAppointments`
+### ✅ `GET api/appointments/myAppointments` (Students)
 - **Role**: Student  
 - **Description**: View your appointments  
 - **Auth**: Required
 
 ---
 
-### ✅ `GET api/appointments/lecturer/appointments`
+### ✅ `GET api/appointments/lecturer/appointments` (Lecturer)
 - **Role**: Student  
 - **Description**: View your appointments  
 - **Auth**: Required
@@ -531,9 +531,9 @@ This is a backend API for the notification system, where users can receive notif
 
 ## Endpoints
 
-### 1. Send Notification
+### 1. Send Notification (Lecturer , Admin)
 
-**POST** `api/notifications/sendNotification`
+**POST** `api/notifications/sendNotification` 
 
 #### Request Body:
 ```json
@@ -542,24 +542,51 @@ This is a backend API for the notification system, where users can receive notif
   "module": "moduleId"
 }
 ```
-### 2. Get Notifications
+### 2. Get Notifications (Students,Lectures)
 **GET** `api/notifications/getNotifications`
 
 Query Parameters:
 module: The ID of the module (optional).
 
-### 3. Mark Notification as Read
+### 3. Mark Notification as Read (Students,Lectures)
 **PATCH** `api/notifications/markAsRead/:id`
 
 URL Parameters:
 id: The ID of the notification to mark as read.
 
-### 4. Edit Notification
+### 4. Edit Notification  (Lecturer , Admin)
 **PUT** `api/notifications/updateNotification`
 
 ```json
 {
   "notificationId": "notificationId",
   "newContent": "Updated notification content here"
+}
+```
+
+
+# Smart Campus API - Timetable Feature
+
+This section of the Smart Campus API provides functionality for managing timetables. Admins can create timetables for modules, while lecturers and students can retrieve their timetables.
+
+
+## Routes
+
+### POST /api/timetables/create
+
+**Purpose**: Admin can create timetables for modules, including the assigned lecturers and students.
+
+**Authentication**:
+
+**Request Body**:
+
+```json
+{
+  "moduleId": "moduleId123",
+  "day": "Monday",
+  "time": "10:00 AM",
+  "locationId": "roomId123",
+  "lecturers": ["lecturerId1", "lecturerId2"],
+  "students": ["studentId1", "studentId2", "studentId3"]
 }
 ```

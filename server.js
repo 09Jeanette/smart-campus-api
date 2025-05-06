@@ -11,6 +11,7 @@ const moduleRoutes =  require('./routes/moduleRoutes');
 const maintenanceRoutes = require('./routes/maintenanceRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const timetableRoutes = require('./routes/timetableRoutes');
 
 dotenv.config();
 
@@ -30,7 +31,7 @@ app.use('/api/modules',moduleRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/appointments',appointmentRoutes);
 app.use('/api/notifications', notificationRoutes);
-
+app.use('/api/timetables', timetableRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {
