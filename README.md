@@ -40,7 +40,7 @@ Use Postman to test the API endpoints. Ensure you include the JWT token in the A
 
 ## Role-Based Authentication API (Student, Lecturer, Admin)
 
-# 📘 User Model - Backend (Mongoose Schema)
+## 📘 User Model - Backend (Mongoose Schema)
 
 This `User` model defines how user data is stored and validated in MongoDB using Mongoose. It includes logic for secure password handling, role-based email generation, and input validation.
 
@@ -125,7 +125,7 @@ The token expires after 1 hour.
 
 # Room Booking System API
 
-# 🏫 Room Model - Backend (Mongoose Schema)
+## 🏫 Room Model - Backend (Mongoose Schema)
 
 This schema defines how room data is stored in MongoDB. Each room has attributes such as name, capacity, type, building, and availability. It also allows storing images (optionally in base64) and associated equipment.
 
@@ -273,7 +273,7 @@ Request Body:
 
 ---
 
-## 🧪 Modules
+# 🧪 Modules
 
 
 ## 📋 API Endpoints Table
@@ -399,7 +399,7 @@ This API allows **students** and **lecturers** to report maintenance issues. Onl
 
 ---
 
-# 🧾 Models
+## 🧾 Models
 
 | Field Name   | Type                | Required | Description |
 |--------------|---------------------|----------|-------------|
