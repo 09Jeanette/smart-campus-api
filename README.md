@@ -645,8 +645,8 @@ This module handles the creation, updating, deletion, and viewing of academic ti
 
 | Method | Endpoint                                  | Description                           |
 |--------|-------------------------------------------|---------------------------------------|
-| GET    | `/api/timetable/modules/:moduleId`        | Get a timetable for a module          |
-| GET    | `/api/timetable/myTimetable`              | Get the current user's timetable      |
+| GET    | `/api/timetables/modules/:moduleId`        | Get a timetable for a module          |
+| GET    | `/api/timetables/myTimetable`              | Get the current user's timetable      |
 
 ---
 
@@ -694,8 +694,20 @@ This endpoint provides administrative statistics such as totals and metrics for 
 
 ### 📥 Example Request
 
-```http
+
 GET /api/admin/stats
 Authorization: Bearer <token>
 
 
+
+---
+
+### 📋 CRUD Table
+
+| **Method** | **Endpoint**              | **Description**                                      | **Access**         | **Request Body / Params**                               |
+|------------|---------------------------|------------------------------------------------------|--------------------|----------------------------------------------------------|
+| `GET`      | `/api/users/me`           | Get the currently authenticated user's account info  | Authenticated User | Token (in header)                                        |
+| `PUT`      | `/api/users/edit/:id`     | Edit a user account       | User / Admin       | `{ "name": "John", "surname": "Doe" }`                   |
+| `DELETE`   | `/api/users/delete/:id`   | Delete a user account      | User / Admin       | —                                                        |
+| `PATCH`    | `/api/users/status/:id`   | Activate or deactivate an account                    | User (own) / Admin | `{ "status": "active" }` or `{ "status": "inactive" }`   |
+| `GET`      | `/api/users/all`          | Get a list of all accounts                           | Admin only         | —                                                        |
