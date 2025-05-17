@@ -129,3 +129,73 @@ exports.verifyToken = (req, res) => {
     return res.status(200).json({ success: true, user: decoded });
   });
 };
+
+
+exports.getAllAccounts = async (req, res) => {
+  try {
+    const users = await User.find().select('-password');
+    res.json({ status: "succeeded", users });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+exports.getOwnAccount = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('-password');
+    if (!user) return res.status(404).json({ status: "failed", message: "User not found" });
+    res.json({ status: "succeeded", user });
+  } catch (err) {
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+exports.editAccount = async (req, res) => {
+  const { id } = req.params;
+  const updates = req.body;
+
+
+
+  try {
+    const updatedUser = await User.findByIdAndUpdate(id, updates, { new: true }).select('-password');
+    if (!updatedUser) return res.status(404).json({ status: "failed", message: "User not found" });
+    res.json({ status: "succeeded", user: updatedUser });
+  } catch (err) {
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+exports.deleteAccount = async (req, res) => {
+  const { id } = req.params;
+
+  
+  try {
+    await User.findByIdAndDelete(id);
+    res.json({ status: "succeeded", message: "Account deleted" });
+  } catch (err) {
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+
+// Activate or deactivate account (admin or user self)
+exports.setAccountStatus = async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  if (!['active', 'inactive'].includes(status)) {
+    return res.status(400).json({ status: "failed", message: "Invalid status value" });
+  }
+
+
+
+  try {
+    const user = await User.findByIdAndUpdate(id, { status }, { new: true }).select('-password');
+    if (!user) return res.status(404).json({ status: "failed", message: "User not found" });
+
+    res.json({ status: "succeeded", message: `Account ${status}`, user });
+  } catch (err) {
+    res.status(500).json({ status: "failed", message: "Server error" });
+  }
+};
+

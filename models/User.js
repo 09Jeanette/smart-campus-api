@@ -57,7 +57,12 @@ const userSchema = new mongoose.Schema({
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Module'
     }
-  ]
+  ],
+  status: {
+    type: String,
+    enum: ['active', 'inactive'],
+    default: 'active',
+  }  
 });
 
 // Hash password & generate email before saving
