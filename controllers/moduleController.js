@@ -272,4 +272,58 @@ exports.viewAllModulesByAdmin = async (req, res) => {
       });
     }
   };
+
+
+exports.editModule = async (req, res) => {
+  const { moduleId } = req.params;
+  const { moduleName, description, subjectCode } = req.body;
+  const user = req.user;
+
+  // Ensure the user is an admin
+  if (user.role !== 'admin') {
+    return res.status(403).json({
+      status: 'failed',
+      message: 'Only admins can edit modules.',
+    });
+  }
+
+  try {
+    // Find the module by ID
+    const module = await Module.findById(moduleId);
+
+    if (!module) {
+      return res.status(404).json({
+        status: 'failed',
+        message: 'Module not found.',
+      });
+    }
+
+    // Update fields if provided
+    if (moduleName) module.moduleName = moduleName;
+    if (description) module.description = description;
+    if (subjectCode) module.subjectCode = subjectCode;
+
+    // Save updated module
+    await module.save();
+
+    res.status(200).json({
+      status: 'succeeded',
+      message: 'Module updated successfully.',
+      module,
+    });
+  } catch (err) {
+    console.error(err);
+    if (err.code === 11000 && err.keyPattern && err.keyPattern.subjectCode) {
+      return res.status(400).json({
+        status: 'failed',
+        message: `A module with the subject code "${subjectCode}" already exists.`,
+      });
+    }
+
+    res.status(500).json({ status: 'failed', message: 'Server error' });
+  }
+};
+
+
+
   

@@ -7,7 +7,8 @@ const {
   addContentToModule,
   viewModules,
   deleteModule,
-  viewAllModulesByAdmin
+  viewAllModulesByAdmin,
+  editModule
 } = require('../controllers/moduleController');
 
 // Admin creates a module
@@ -24,5 +25,7 @@ router.post('/add/content', protect, addContentToModule);
 router.get('/view', protect, viewModules);
 
 router.get('/all-modules',protect,viewAllModulesByAdmin);
+
+router.put('/edit/:moduleId', protect,editModule);
 
 module.exports = router;

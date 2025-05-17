@@ -330,6 +330,9 @@ Request Body:
 ### ❌ Delete a Module (Admin only)
 **DELETE** `/api/modules/665209dc24141e713af5186f`
 
+###  Edit Module
+**PUT** `/api/modules/edit/moduleId`
+
 ### 📋 Module Schema Table
 
 | Field                   | Type                             | Required | Description                                                        |
@@ -475,9 +478,9 @@ This feature allows **students** to book appointments, **lecturers** to respond 
 
 ```json
 {
-  "lecturerId": "681317f5ec4f3b1f13e11d34",
-  "moduleId": "681330d0f8b785b5501c2779",
-  "date": "2025-05-08T13:00:00.000Z"
+  "lecturerEmail": "s.point@tut.ac.za",
+  "moduleId": "68195b0b5190923040b629e9",
+  "date": "2025-05-19T13:00:00.000Z"
 }
 ```
 
@@ -544,6 +547,7 @@ This is a backend API for the notification system, where users can receive notif
 ```
 ### 2. Get Notifications (Students,Lectures)
 **GET** `api/notifications/getNotifications`
+**GET** `api/notifications/all  (Get all notifications)`
 
 Query Parameters:
 module: The ID of the module (optional).
@@ -590,6 +594,8 @@ This section of the Smart Campus API provides functionality for managing timetab
   "students": ["studentId1", "studentId2", "studentId3"]
 }
 ```
+
+
 
 
 # 📅 Timetable Management API
