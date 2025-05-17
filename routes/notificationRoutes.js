@@ -14,4 +14,6 @@ router.patch('/markAsRead/:id',protect, notificationController.markAsRead);
 
 router.put('/updateNotification',protect, notificationController.editNotification);
 
+router.get('/all', notificationController.getAllNotifications);
+
 module.exports = router;

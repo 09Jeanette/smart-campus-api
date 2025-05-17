@@ -121,3 +121,27 @@ exports.editNotification = async (req, res) => {
     res.status(500).json({ status: 'failed', message: 'Server error' });
   }
 };
+
+
+exports.getAllNotifications = async (req, res) => {
+  try {
+    const notifications = await Notification.find({})
+      .populate('user', 'name email') 
+      .populate('module', 'name')    
+      .sort({ createdAt: -1 });       
+
+    if (notifications.length === 0) {
+      return res.status(404).json({ status: 'failed', message: 'No notifications found.' });
+    }
+
+    res.status(200).json({
+      status: 'succeeded',
+      notifications,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: 'failed', message: 'Server error' });
+  }
+};
+
+
