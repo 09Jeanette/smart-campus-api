@@ -9,11 +9,13 @@ The Smart Campus Portal API is a backend service for managing various aspects of
 ## Running the Application
 **Clone The Application**
 ### Step 1: Create a .env File
+
+Never commit real connection strings. Ask a maintainer for the development database URI, or create your own free MongoDB Atlas cluster.
 In the root directory of the project, create a `.env` file and add the following variables:
 
 ```bash
 PORT=8000  
-MONGO_URI=mongodb+srv://smart-campus:OMf8iQZhWK4rzNex@cluster0.ihmuvgc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+MONGO_URI=mongodb+srv://<user>:<password>@<your-cluster>.mongodb.net/?retryWrites=true&w=majority
 JWT_SECRET=your_jwt_secret
 ```
 
